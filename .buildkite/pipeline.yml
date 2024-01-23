@@ -1,5 +1,7 @@
 steps:
   - label: "Publish share_snapshots_rds lambda"
+    agents:
+      queue: "default-v6"
     # Note, Buildkite passes the script around as an ENV VAR so any local variables
     # need to be escaped
     command: |
