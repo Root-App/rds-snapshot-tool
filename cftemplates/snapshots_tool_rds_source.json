@@ -58,6 +58,12 @@
 			"Default": "0 1 * * ? *",
 			"Description": "Backup schedule in Cloudwatch Event cron format. Needs to run at least once for every Interval. The default value runs once every at 1AM UTC. More information: http://docs.aws.amazon.com/AmazonCloudWatch/latest/events/ScheduledEvents.html"
 		},
+		"TakeAndShareScheduleState": {
+			"Type": "String",
+			"Default": "ENABLED",
+			"AllowedValues": ["ENABLED", "DISABLED"],
+			"Description": "State of the scheduled take and share rules. Does not affect the cleanup rule."
+		},
 		"RetentionDays": {
 			"Type": "Number",
 			"Default": "7",
@@ -440,7 +446,7 @@
 				"Role": {
 					"Fn::GetAtt": ["iamroleSnapshotsRDS", "Arn"]
 				},
-				"Runtime": "python3.7",
+				"Runtime": "python3.14",
 				"Handler": "lambda_function.lambda_handler",
 				"Timeout": 300
 			}
@@ -482,7 +488,7 @@
 				"Role": {
 					"Fn::GetAtt": ["iamroleSnapshotsRDS", "Arn"]
 				},
-				"Runtime": "python3.7",
+				"Runtime": "python3.14",
 				"Handler": "lambda_function.lambda_handler",
 				"Timeout": 300
 			}
@@ -524,7 +530,7 @@
 				"Role": {
 					"Fn::GetAtt": ["iamroleSnapshotsRDS", "Arn"]
 				},
-				"Runtime": "python3.7",
+				"Runtime": "python3.14",
 				"Handler": "lambda_function.lambda_handler",
 				"Timeout": 300
 			}
@@ -747,7 +753,7 @@
 						"Ref": "BackupSchedule"
 					}, ")"]]
 				},
-				"State": "ENABLED",
+				"State": {"Ref": "TakeAndShareScheduleState"},
 				"Targets": [{
 					"Arn": {
 						"Ref": "stateMachineTakeSnapshotsRDS"
@@ -767,7 +773,7 @@
 				"ScheduleExpression": {
 					"Fn::Join": ["", ["cron(", "/10 * * * ? *", ")"]]
 				},
-				"State": "ENABLED",
+				"State": {"Ref": "TakeAndShareScheduleState"},
 				"Targets": [{
 					"Arn": {
 						"Ref": "statemachineShareSnapshotsRDS"
